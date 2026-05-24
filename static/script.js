@@ -4,22 +4,22 @@ async function getPrediction() {
     const ticker = document.getElementById("ticker").value;
     const estimators = document.getElementById("estimators").value;
     const loader = document.getElementById("loader");
-    const resultBox = document.getElementById("resultBox")
+    const resultBox = document.getElementById("result-box")
 
     loader.classList.remove("hidden");
     resultBox.classList.remove("hidden");
 
     try{
-        const response = await fetch("http://127.0.0.1:8000/api/predict?ticker=${ticker}&estimators=${estimators}");
+        const response = await fetch(`/api/predict?ticker=${ticker}&estimators=${estimators}`);
         const data = await response.json();
 
         if(!response.ok) throw new Error(data.detail || "Analysis error.");
 
-        document.getElementById("curr-price").innerText = "$${data.current_price}";
-        document.getElementById("pred-price").innerText = "$${data.predicted_price}";
+        document.getElementById("curr-price").innerText = `$${data.current_price}`;
+        document.getElementById("pred-price").innerText = `$${data.predicted_price}`;
 
         const recEl = document.getElementById("recommendation");
-        recEl.innerText = data.recomendation;
+        recEl.innerText = data.recommendation;
         
         if (data.recommendation.includes("Buy")) {
             recEl.className = "text-2xl font-black mt-1 block text-emerald-400";
@@ -41,7 +41,7 @@ async function getPrediction() {
 }
 
 function updateChart(labels, data, ticker){
-    const ctx = document.getElementById("stockChart").getContxt("2d");
+    const ctx = document.getElementById("stockChart").getContext("2d");
 
     if(chart) chart.destroy();
 
@@ -50,7 +50,7 @@ function updateChart(labels, data, ticker){
         data : {
             labels : labels,
             datasets : [{
-                label : "Price history of ${ticker} (Last 30 days)",
+                label : `Price history of ${ticker} (Last 30 days)`,
                 data : data,
                 borderColor : "#10b981",
                 backgroundColor : "rgba(16, 185, 129, 0.1)",

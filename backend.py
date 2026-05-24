@@ -1,5 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from sklearn.ensemble import RandomForestRegressor
 import yfinance as yf
 import pandas as pd
@@ -13,6 +15,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+@app.get("/")
+def root():
+    return FileResponse("static/index.html")
 
 @app.get("/api/predict")
 def predict_stock(ticker: str, estimators: int = 100):
@@ -63,7 +71,7 @@ def predict_stock(ticker: str, estimators: int = 100):
             "ticker" : ticker.upper(),
             "current_price" : round(current_price, 2),
             "predicted_price" : round(predicted_price, 2),
-            "recomendation" : recomendation,
+            "recommendation" : recomendation,
             "reason" : reason,
             "chart_dates" : dates,
             "chart_prices" : prices
