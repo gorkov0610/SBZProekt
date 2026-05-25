@@ -2,9 +2,14 @@ let chart = null;
 
 async function getPrediction() {
     const ticker = document.getElementById("ticker").value;
-    const estimators = document.getElementById("estimators").value;
+    let estimators = document.getElementById("estimators").value;
     const loader = document.getElementById("loader");
     const resultBox = document.getElementById("result-box")
+
+    estimators = parseInt(estimators);
+    if(isNaN(estimators) || estimators <= 0){
+        estimators = 100;
+    }
 
     loader.classList.remove("hidden");
     resultBox.classList.remove("hidden");
@@ -21,10 +26,14 @@ async function getPrediction() {
         const recEl = document.getElementById("recommendation");
         recEl.innerText = data.recommendation;
         
-        if (data.recommendation.includes("Buy")) {
+        if (data.recomendation === "Strong Buy") {
+            recEl.className = "text-2xl font-black mt-1 block text-green-400 animate-bounce font-extrabold uppercase drop-shadow-[0_0_10px_rgba(34,197,94,0.6)]";
+        } else if (data.recomendation === "Buy") {
             recEl.className = "text-2xl font-black mt-1 block text-emerald-400";
-        } else if (data.recommendation.includes("Sell")) {
-            recEl.className = "text-2xl font-black mt-1 block text-rose-500";
+        } else if (data.recomendation === "Strong Sell") {
+            recEl.className = "text-2xl font-black mt-1 block text-red-500 animate-pulse font-extrabold uppercase drop-shadow-[0_0_10px_rgba(239,68,68,0.6)]";
+        } else if (data.recomendation === "Sell") {
+            recEl.className = "text-2xl font-black mt-1 block text-rose-400";
         } else {
             recEl.className = "text-2xl font-black mt-1 block text-amber-400";
         }
